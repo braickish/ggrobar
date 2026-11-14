@@ -283,3 +283,26 @@ test("Santa's high flyover crosses every column (so he can drop a present anywhe
     assert.ok(t < 3, 'the flyover is quick');
   }
 });
+
+test('the cold meter runs in two legs, party to the warming hut and the hut to home', () => {
+  const legs = route.sections.map((s) => s.leg);
+  const hut = SECTIONS.findIndex((s) => s.warms);
+  assert.ok(hut > 0);
+  route.sections.forEach((s, i) => assert.equal(s.leg, i < hut ? 0 : 1));
+  assert.equal(route.sections[hut - 1].legEnd, route.sections[hut].startRow);
+  assert.equal(route.sections.at(-1).legEnd, route.homeRow);
+  for (const s of route.sections) {
+    assert.equal(s.coldMax, route.sections.find((q) => q.leg === s.leg).coldMax);
+    assert.ok(s.coldFloor <= s.coldMax && s.coldFloor > L.COLD_BASE);
+  }
+  // later nights are colder
+  assert.ok(L.buildRoute(SECTIONS, 2).sections[0].coldMax < route.sections[0].coldMax);
+  assert.deepEqual([...new Set(legs)], [0, 1]);
+});
+
+test('after losing a life she gets back the meter she had at the stop, but never less than a fair share', () => {
+  const s = route.sections[1];
+  assert.equal(L.respawnCold(s.coldFloor + 5, s), s.coldFloor + 5);
+  assert.equal(L.respawnCold(2, s), s.coldFloor);
+  assert.equal(L.respawnCold(9999, s), s.coldMax);
+});

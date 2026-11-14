@@ -24,8 +24,12 @@ in it that comes through every few seconds.
   foxes trot and stop, and the moose is slow but very wide.
 - On the pond, stand on the ice floes. The water, and floes that drift off the edge, are a sploosh.
   Floes with cracks in them sink for a moment every few seconds.
-- The **cold meter** runs down while you walk. If it runs out, Grandma turns into a snowman.
-- **Stops** between sections (the lamppost on the corner, the warming hut, the neighbor's porch) warm her back up, and she starts there again if she loses a life.
+- The **cold meter** runs down while you walk. If it runs out, Grandma turns into a snowman. It only fills back
+  up at the **warming hut**, so it has to last from the party to the hut, then from the hut to home.
+  Each glass of **eggnog** warms her by 8 seconds.
+- **Stops** between sections (the lamppost on the corner, the warming hut, the neighbor's porch) are where she starts
+  again if she loses a life, with the cold meter back where it was when she got there (but always enough to
+  have a fair chance of reaching the next warm-up).
 - Three lives. Lose them all and it's back to the party.
 - Get her home to win. Then try **Next Christmas Eve**: everything's faster and the sleigh comes more often,
   and your score and lives carry on.
@@ -35,12 +39,12 @@ in it that comes through every few seconds.
 | | |
 | --- | --- |
 | Each new row reached | 10 (shown next to her) |
-| Reaching a checkpoint | 100, plus 3 per second left on the cold meter |
+| Reaching a checkpoint | 100 (at the warming hut, plus 3 per second left on the cold meter) |
 | Reading glasses, fruitcake, present | 25 each (every section has a set) |
 | A present that fell from the sky | 50 |
 | All three in one section | 150 bonus |
 | Getting home | 300, plus 3 per second left on the cold meter, plus 100 per life left |
-| Eggnog (2–3 per section) | ×2 points, then ×3, ×4… with every glass, until she loses a life. Each glass makes her tipsy for longer (12 s, then 18, 24…): most steps forward or back veer left or right, more with every glass |
+| Eggnog (2–3 per section) | ×2 points, then ×3, ×4… with every glass, until she loses a life. Each glass warms her 8 s and makes her tipsy for longer (12 s, then 18, 24…): most steps forward or back veer left or right, more with every glass |
 
 The walk gets busier as it goes: each section is a little faster than the last, and the sleigh comes more often.
 

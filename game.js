@@ -1,7 +1,7 @@
-import { SECTIONS } from './stages.js?v=202611111613';
-import * as L from './logic.js?v=202611111613';
-import * as Art from './art.js?v=202611111613';
-import { Sound } from './sound.js?v=202611111613';
+import { SECTIONS } from './stages.js?v=202611142320';
+import * as L from './logic.js?v=202611142320';
+import * as Art from './art.js?v=202611142320';
+import { Sound } from './sound.js?v=202611142320';
 
 const T = Art.TILE;
 const W = L.COLS * T;                           // 540
@@ -51,6 +51,8 @@ let score = 0;
 let best = load('ggrobar-best', 0);
 let lives = 3;
 let cold = 40;
+let savedCold = 0;            // the cold meter when she reached her last stop (she gets it back if she loses a life)
+let warmT = 0;                // the meter glows for a moment after eggnog warms her
 let nog = 0;                  // glasses of eggnog since she last lost a life: points ×(nog + 1)
 let tipsy = 0;                // seconds of wobbling left
 let drops = [];               // presents falling out of the sky
@@ -100,6 +102,7 @@ function startNight() {
   resetRing();
   makeSnow(90 + night * 40);
   placePickups();
+  savedCold = route.sections[0].coldMax;
   respawn();
   cam = camFor(0);
   santa = { phase: 'idle', next: 5, t: 0, row: 1, dir: 1 };
@@ -113,7 +116,7 @@ function respawn() {
   const row = section().startRow;
   Object.assign(gran, { x: 4.5, row, fromX: 4.5, fromRow: row, hop: 1, facing: 'up', bouncing: false, spinT: 0, hopTime: HOP_TIME, stumble: null, stumbling: false });
   queued = null;
-  cold = section().coldTime;
+  cold = L.respawnCold(savedCold, section());
   nog = 0;
   tipsy = 0;
   drops = [];
@@ -197,12 +200,15 @@ function gameOver() {
 }
 
 function reachCheckpoint(i) {
+  const warms = route.sections[i].leg !== section().leg;
   reached = i;
-  const pts = L.CHECKPOINT_PTS + L.coldBonus(cold);
+  // Only the warming hut fills the meter (and pays for the time she had left); other stops just save her place.
+  const pts = L.CHECKPOINT_PTS + (warms ? L.coldBonus(cold) : 0);
   addScore(pts, gran.x * T, rowTop(gran.row) - 6, `Checkpoint! +${pts * mult()}`);
-  cold = section().coldTime;
+  if (warms) cold = section().coldMax;
+  savedCold = cold;
   Sound.allSet();
-  banner = { text: section().checkpoint, sub: `Next: ${section().name}`, t: 0 };
+  banner = { text: section().checkpoint, sub: warms ? `Warm again! Next: ${section().name}` : `Next: ${section().name}`, t: 0 };
   sparkle(gran.x * T, rowTop(gran.row) + 20, '#ffd27a');
 }
 
@@ -321,8 +327,12 @@ function landed() {
     if (p.kind === 'eggnog') {
       nog++;
       tipsy += L.nogTime(nog);
+      const before = cold;
+      cold = Math.min(section().coldMax, cold + L.NOG_WARMTH);
+      warmT = 0.8;
       Sound.nog();
       floater(gran.x * T, rowTop(row) - 8, nog === 1 ? 'Eggnog! Double points' : `More eggnog! Points ×${mult()}`, '#ffe9a8', 20);
+      if (cold - before >= 1) floater(gran.x * T, rowTop(row) + 22, `Warmer! +${Math.round(cold - before)}s`, '#ffb37a', 16, 0.2);
     } else {
       Sound.pickup();
       addScore(L.PICKUP_PTS, gran.x * T, rowTop(row) - 8, `${NAMES[p.kind]} +${L.PICKUP_PTS * mult()}`);
@@ -426,6 +436,7 @@ function update(dt) {
   if (state === 'playing' || state === 'dying') walkTime += dt;
   if (state === 'playing') {
     cold -= dt;
+    if (warmT > 0) warmT = Math.max(0, warmT - dt);
     if (tipsy > 0) tipsy = Math.max(0, tipsy - dt);
     if (gran.hop < 1) {
       gran.hop += dt / gran.hopTime;
@@ -1112,9 +1123,10 @@ function updateHud() {
 }
 const coldFill = $('cold-fill');
 function updateColdBar() {
-  const k = Math.max(0, cold / section().coldTime);
+  const k = Math.max(0, cold / section().coldMax);
   coldFill.style.transform = `scaleX(${k})`;
-  coldFill.classList.toggle('low', k < 0.25);
+  coldFill.classList.toggle('low', k < 0.25 && warmT <= 0);
+  coldFill.classList.toggle('warming', warmT > 0);
   const nogEl = $('nog');
   nogEl.classList.toggle('hidden', nog <= 0);
   nogEl.classList.toggle('tipsy', tipsy > 0);
@@ -1219,7 +1231,7 @@ window.ggrobarStarted = true;   // tells the page's safety net the game loaded
 if (DEBUG) {
   window.ggrobar = {
     stats: () => ({
-      state, night, score, lives, cold: +cold.toFixed(1), row: gran.row, x: +gran.x.toFixed(2), cam: +cam.toFixed(2),
+      state, night, score, lives, cold: +cold.toFixed(1), savedCold: +savedCold.toFixed(1), coldMax: section().coldMax, row: gran.row, x: +gran.x.toFixed(2), cam: +cam.toFixed(2),
       reached, section: route.sections[L.sectionOf(route, gran.row)].name, homeRow: route.homeRow, santa: santa.phase,
       nogsOnRoute: pickups.filter((q) => q.kind === 'eggnog').map((q) => q.section).join(''),
       nog, tipsy: +tipsy.toFixed(1), stumble: gran.stumble, stumbling: gran.stumbling, drops: drops.length,

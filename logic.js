@@ -35,7 +35,14 @@ export const HOME_PTS = 300;
 export const LIFE_PTS = 100;                   // per life left when she gets home
 export const PICKUP_PTS = 25;
 export const SET_BONUS = 150;                  // glasses + fruitcake + present in one section
-export const COLD_PTS = 3;                     // per second left on the cold meter
+export const COLD_PTS = 3;                     // per second left on the cold meter, paid at the warming stops and at home
+
+// The cold meter. It only fills back up at stops whose section says warms: true (the warming hut), so the walk is
+// two long legs: the party to the hut, and the hut to home. A leg's meter is COLD_BASE + COLD_PER_ROW per row.
+export const COLD_BASE = 10;
+export const COLD_PER_ROW = 2.0;               // seconds per row (she needs about 1–1.5 with some waiting)
+export const coldPerRow = (night) => Math.max(1.6, COLD_PER_ROW - 0.1 * night);
+export const NOG_WARMTH = 8;                   // seconds each glass of eggnog puts back (up to a full meter)
 // Eggnog: each glass adds one to the points multiplier (×2, ×3, ×4…), kept until she loses a life.
 // It also makes her tipsy for a while, longer with every glass, and tipsier.
 export const EXTRA_NOG = 0.5;                  // two glasses per section, plus this chance of a third
@@ -68,7 +75,9 @@ export function rng(seed = 1) {
 export function buildRoute(sections, night = 0) {
   const rows = [{ type: 'start', scene: 'party', section: 0 }];
   const info = [];
+  let leg = 0;
   sections.forEach((sec, i) => {
+    if (i > 0 && sec.warms) leg++;
     if (i > 0) rows.push({ type: 'checkpoint', name: sec.checkpoint, scene: sec.scene, section: i });
     const startRow = rows.length - 1;          // the start row, or the checkpoint just added
     for (const def of sec.rows) {
@@ -79,7 +88,7 @@ export function buildRoute(sections, night = 0) {
       checkpoint: sec.checkpoint ?? null,
       startRow,                                // the start or checkpoint row she respawns on
       endRow: rows.length - 1,
-      coldTime: Math.round(sec.rows.length * 2.6 + 10),
+      leg,                                     // which stretch of the cold meter it's on
       santaEvery: Math.max(3.5, sec.santaEvery * (1 - 0.1 * night)),
       raccoonsEvery: sec.raccoonsEvery ?? 0,
       presents: !!sec.presents,
@@ -90,6 +99,15 @@ export function buildRoute(sections, night = 0) {
     const layout = r.trees ?? r.deco ?? SCENES[r.scene];
     if (layout) r.blocked = treeCols(layout);
   }
+  // Each leg's meter, and the row it ends on (the next warming stop, or home).
+  const perRow = coldPerRow(night);
+  info.forEach((sec, i) => {
+    const last = info.findLast((s) => s.leg === sec.leg);
+    sec.legStart = info.find((s) => s.leg === sec.leg).startRow;
+    sec.legEnd = last === info.at(-1) ? rows.length - 1 : last.endRow + 1;
+    sec.coldMax = Math.round(COLD_BASE + perRow * (sec.legEnd - sec.legStart));
+    sec.coldFloor = Math.round(COLD_BASE + perRow * (sec.legEnd - sec.startRow));
+  });
   return { rows, sections: info, homeRow: rows.length - 1 };
 }
 
@@ -263,6 +281,12 @@ export function sleighHits(dir, t, x, half = GRANDMA_HALF) {
 // Grandma lands back on whole columns when she steps onto solid ground.
 export function snapCol(x) {
   return Math.min(COLS - 1, Math.max(0, Math.floor(x))) + 0.5;
+}
+
+// The cold meter when she starts again at a stop after losing a life: whatever she had when she reached it,
+// but never less than a fair share for the rows still to go to the next warm-up (so she can't freeze over and over).
+export function respawnCold(saved, sec) {
+  return Math.min(sec.coldMax, Math.max(saved, sec.coldFloor));
 }
 
 export function coldBonus(secondsLeft) {

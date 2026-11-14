@@ -1,5 +1,6 @@
 // Grandma's walk home, from the party (bottom) to her front door (top), in sections.
-// Between sections there's a checkpoint: it warms her up, and she starts there again if she loses a life.
+// Between sections there's a checkpoint where she starts again if she loses a life. Only the warming hut
+// (warms: true) fills the cold meter back up; eggnog warms her a little along the way.
 // The game adds the start row, the checkpoint rows and her yard at the very end; each section just lists
 // its own rows, bottom to top.
 //
@@ -28,6 +29,7 @@
 // Each section also sets:
 //   checkpoint  the name of the stop at its start (the first section starts at the party instead)
 //   scene       what the stop looks like: lamppost, hut or porch (drawn in art.js, laid out in logic.js SCENES)
+//   warms       (optional) true: the stop at its start fills the cold meter back up (otherwise it only saves her place)
 //   speed       a multiplier on everything that moves in it
 //   santaEvery  about how many seconds between sleigh swoops
 //   presents    (optional) true: each time, Santa first flies over out of sight and drops a present, then
@@ -101,6 +103,7 @@ export const SECTIONS = [
     name: 'The Frozen Pond',
     checkpoint: 'The warming hut',
     scene: 'hut',
+    warms: true,
     speed: 1.1,
     santaEvery: 6.5,
     rows: [

@@ -12,7 +12,12 @@ and a regularly swooping sleigh. Built for a parent and their kids; keep it appr
   drawing), `sound.js` (Web Audio synth, no files; iPhone unlock copied from Witch's Brew), `game.js` (loop, input, rendering).
 - One long walk, not rounds: `buildRoute` stitches the sections into ~68 rows: a `start` row, each section's rows,
   a `checkpoint` row before every section after the first, and Grandma's `yard` (the only house) at the end.
-  Checkpoints refill the cold meter (per-section `coldTime`) and are where she respawns. Each stop is drawn as a real place, no
+  Checkpoints are where she respawns. The cold meter only refills at a stop whose section has `warms: true` (the
+  warming hut), so it runs in two legs (party → hut, hut → home), each `COLD_BASE + coldPerRow(night)` × rows
+  (`coldMax`). The user asked for this so freezing actually happens and eggnog matters: each glass adds `NOG_WARMTH` s
+  (capped at full). On respawn she gets back the meter she had when she reached that stop (the user's idea), raised to
+  at least `coldFloor` (a fair share for the rows left in the leg) so she can't freeze over and over (`respawnCold`).
+  Time-left points are paid only at the hut and at home. Each stop is drawn as a real place, no
   writing on the ground (the user asked for artwork instead of names): the party house's porch and steps, about three
   tiles wide with no pillars (`start`; the user asked for narrower steps), a mailbox and a tall two-lantern lamppost
   on a real street corner (the sidewalk's curb rounds the corner into a side street with a crosswalk), the warming hut (log cabin with live chimney smoke) and a
