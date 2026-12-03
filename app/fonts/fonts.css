@@ -1,0 +1,5 @@
+/* The game's two fonts, bundled for the iOS app (Latin subsets from Google Fonts): Gaegu (SIL Open Font License 1.1,
+   OFL-Gaegu.txt) and Mountains of Christmas (Apache License 2.0, LICENSE-MountainsofChristmas.txt). */
+@font-face { font-family: 'Gaegu'; font-style: normal; font-weight: 400; font-display: block; src: url(gaegu-400.woff2) format('woff2'); }
+@font-face { font-family: 'Gaegu'; font-style: normal; font-weight: 700; font-display: block; src: url(gaegu-700.woff2) format('woff2'); }
+@font-face { font-family: 'Mountains of Christmas'; font-style: normal; font-weight: 700; font-display: block; src: url(mountains-700.woff2) format('woff2'); }

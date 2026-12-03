@@ -1,0 +1,12 @@
+{
+  "appId": "com.braickish.ggrobar",
+  "appName": "GGROBAR",
+  "webDir": "www",
+  "backgroundColor": "#141b3f",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#141b3f"
+  }
+}

@@ -42,7 +42,7 @@ body {
   margin: 0 auto;
   padding: 8px 4px 0;
 }
-.hud { container-type: inline-size; height: 74px; }   /* fixed, so the score growing never resizes the board */
+.hud { container-type: inline-size; height: calc(74px + env(safe-area-inset-top)); padding-top: calc(8px + env(safe-area-inset-top)); }   /* fixed, so the score growing never resizes the board; below the notch / Dynamic Island when the page runs full screen (the iOS app) */
 
 .hud h1 {
   font-family: var(--title-font);
@@ -192,7 +192,7 @@ body {
 }
 .big-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6e211c; }
 @media (max-width: 380px) {
-  .hud { padding: 8px 10px 0; }
+  .hud { padding: calc(8px + env(safe-area-inset-top)) 10px 0; }
   .tagline { font-size: 12.5px; }
   .scores { gap: 8px; }
   .stat .label { font-size: 11px; letter-spacing: 0.5px; }
