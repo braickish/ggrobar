@@ -3,6 +3,7 @@
 //   node tools/store/capture.mjs icon [v]              the chosen icon to store/icon-1024.png and the Xcode icon set
 //   node tools/store/capture.mjs shots                 iPhone 6.9" (1320 x 2868) and 6.3" (1206 x 2622) screenshots
 //   node tools/store/capture.mjs ipad                  iPad 13" screenshots (2064 x 2752)
+//   node tools/store/capture.mjs header                the product page header to store/header-3840.png (3840 x 1646, 21:9)
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, copyFileSync } from 'node:fs';
@@ -60,6 +61,11 @@ if (what === 'shots') {
 if (what === 'ipad') {
   await send('Emulation.setDeviceMetricsOverride', { width: 1032, height: 1376, deviceScaleFactor: 2, mobile: true });
   for (let n = 1; n <= 6; n++) { await open(`/tools/store/frame.html?n=${n}&ipad=1`); await shot(join(OUT, 'screenshots', `ipad-13-${n}.png`)); }
+}
+if (what === 'header') {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 823, deviceScaleFactor: 2, mobile: false });
+  await open('/tools/store/header.html');
+  await shot(join(OUT, 'header-3840.png'));
 }
 chrome.kill(); server.close();
 process.exit(0);

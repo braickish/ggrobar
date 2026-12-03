@@ -89,6 +89,13 @@ MADE FOR FAMILIES
 `screenshots/ipad-13-1..6.png`: the same six scenes and captions, in the iPad layout. Apple scales them down for
 smaller iPads.
 
+## Product page header (3840 x 1646, 21:9, optional)
+
+`header-3840.png`: a snowy night: the GGROBAR title with "Save Grandma on Christmas Eve", the sleigh crossing the
+moon, and below, Grandma walking past carolers to her house (lights on, smoke from the chimney). Drawn with the
+game's own art (`tools/store/header.html`, `node tools/store/capture.mjs header`). The title, sleigh and Grandma
+stay in the middle for the App Store's per-device crops; the edges are trees and snow.
+
 ## App icon
 
 `icon-1024.png` (in the Xcode icon set too): the GGROBAR title in the game's font over the sleigh crossing the
