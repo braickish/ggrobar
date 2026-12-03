@@ -1,5 +1,5 @@
 // Render the App Store images with headless Chrome (serves the repo itself; no server needed):
-//   node tools/store/capture.mjs icons                 every icon option to store/icon-options/ (icon.html ?v=1..4)
+//   node tools/store/capture.mjs icons                 every icon option to store/icon-options/ (icon.html ?v=1..5)
 //   node tools/store/capture.mjs icon [v]              the chosen icon to store/icon-1024.png and the Xcode icon set
 //   node tools/store/capture.mjs shots                 iPhone 6.9" (1320 x 2868) and 6.3" (1206 x 2622) screenshots
 //   node tools/store/capture.mjs ipad                  iPad 13" screenshots (2064 x 2752)
@@ -40,7 +40,7 @@ const evaluate = async (expression) => (await send('Runtime.evaluate', { express
 const shot = async (file) => { const r = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(file, Buffer.from(r.result.data, 'base64')); console.log('wrote', file.replace(ROOT, '')); };
 const open = async (url) => { await send('Page.navigate', { url: BASE + url }); for (let i = 0; i < 120 && (await evaluate('document.title')) !== 'ready'; i++) await sleep(250); await sleep(300); };
 
-const ICONS = 4;
+const ICONS = 5;
 if (what === 'icons') {
   await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 1024, deviceScaleFactor: 1, mobile: false });
   for (let v = 1; v <= ICONS; v++) { await open(`/tools/store/icon.html?v=${v}`); await shot(join(OUT, 'icon-options', `${v}.png`)); }

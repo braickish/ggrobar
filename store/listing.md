@@ -91,8 +91,9 @@ smaller iPads.
 
 ## App icon
 
-`icon-1024.png` (in the Xcode icon set too): Grandma big in the snow, with the sleigh swooping in under the moon
-(option 1 of `icon-options/1..4.png`). To use another, `node tools/store/capture.mjs icon 3` (for example).
+`icon-1024.png` (in the Xcode icon set too): the GGROBAR title in the game's font over the sleigh crossing the
+moon, with Grandma walking home below (option 5, the user's pick, 2026-12-03: option 3 with the title added; the
+others are in `icon-options/`). Re-render with `node tools/store/capture.mjs icon 5`.
 1024 x 1024, square, no transparency (Apple rounds the corners).
 
 ## Age rating

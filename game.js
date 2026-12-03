@@ -1,7 +1,7 @@
-import { SECTIONS } from './stages.js?v=202612030819';
-import * as L from './logic.js?v=202612030819';
-import * as Art from './art.js?v=202612030819';
-import { Sound } from './sound.js?v=202612030819';
+import { SECTIONS } from './stages.js?v=202612030836';
+import * as L from './logic.js?v=202612030836';
+import * as Art from './art.js?v=202612030836';
+import { Sound } from './sound.js?v=202612030836';
 
 const T = Art.TILE;
 const W = L.COLS * T;                           // 540

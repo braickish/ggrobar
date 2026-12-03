@@ -13,7 +13,7 @@
 <canvas id="c" width="1024" height="1024"></canvas>
 <script type="module">
 // The App Store icon (1024 x 1024, square, no transparency: Apple rounds the corners), drawn with the game's own art.
-// ?v=1..4 picks a layout (store/icon-options/ has them side by side). Captured by tools/store/capture.mjs.
+// ?v=1..5 picks a layout (store/icon-options/ has them side by side). Captured by tools/store/capture.mjs.
 import * as Art from '../../art.js';
 const v = Number(new URLSearchParams(location.search).get('v') || 1);
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -70,6 +70,11 @@ if (v === 1) { // Grandma big in the snow, the sleigh swooping down at her from 
   sky('#101633', '#2b356c'); moon(512, 330, 210);
   sleighAt(150, 250, 2.3, -0.05); flakes(50); snowGround(760);
   grandmaAt(512, 990, 5.6, 'up');
+} else if (v === 5) { // option 3 with the title over it (the user's pick, 2026-12-03)
+  sky('#101633', '#2b356c'); moon(512, 440, 175);
+  sleighAt(170, 375, 2.1, -0.05); flakes(50); snowGround(780);
+  title('GGROBAR', 215, 215);
+  grandmaAt(512, 995, 5.2, 'up');
 } else if (v === 4) { // a warning sign: the red nose glow washing over Grandma
   sky(); flakes(30); snowGround(740);
   const gl = g.createRadialGradient(1024, 420, 40, 1024, 420, 900); gl.addColorStop(0, 'rgba(255,70,50,0.55)'); gl.addColorStop(1, 'rgba(255,70,50,0)');
