@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GGROBAR icon</title>
+<link rel="stylesheet" href="../../app/fonts/fonts.css">
+<style>
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; width: 1024px; height: 1024px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1024" height="1024"></canvas>
+<script type="module">
+// The App Store icon (1024 x 1024, square, no transparency: Apple rounds the corners), drawn with the game's own art.
+// ?v=1..4 picks a layout (store/icon-options/ has them side by side). Captured by tools/store/capture.mjs.
+import * as Art from '../../art.js';
+const v = Number(new URLSearchParams(location.search).get('v') || 1);
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const N = 1024;
+await document.fonts.load('700 100px "Mountains of Christmas"');
+
+// a seeded random, so every capture is the same
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+function sky(top = '#141b3f', bottom = '#34407a') {
+  const gr = g.createLinearGradient(0, 0, 0, N); gr.addColorStop(0, top); gr.addColorStop(1, bottom);
+  g.fillStyle = gr; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 70; i++) { const s = rnd(); g.fillStyle = `rgba(255,248,220,${0.3 + s * 0.6})`; g.beginPath(); g.arc(rnd() * N, rnd() * N * 0.6, 2 + s * 3, 0, 7); g.fill(); }
+}
+function moon(x, y, r) {
+  const gl = g.createRadialGradient(x, y, r * 0.5, x, y, r * 2.6); gl.addColorStop(0, 'rgba(255,240,200,0.45)'); gl.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.6, 0, 7); g.fill();
+  g.fillStyle = '#fbf3d8'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+}
+function snowGround(y) {
+  g.fillStyle = '#c4d0ea'; g.beginPath(); g.moveTo(0, N);
+  for (let x = 0; x <= N; x += 16) g.lineTo(x, y - Math.sin(x / 140) * 18 - Math.sin(x / 47) * 6);
+  g.lineTo(N, N); g.closePath(); g.fill();
+  g.fillStyle = '#eef3fb'; g.beginPath(); g.moveTo(0, N);
+  for (let x = 0; x <= N; x += 16) g.lineTo(x, y + 40 - Math.sin(x / 110 + 2) * 12);
+  g.lineTo(N, N); g.closePath(); g.fill();
+}
+function flakes(n = 60) { for (let i = 0; i < n; i++) { const s = rnd(); g.fillStyle = `rgba(255,255,255,${0.5 + s * 0.5})`; g.beginPath(); g.arc(rnd() * N, rnd() * N, 3 + s * 6, 0, 7); g.fill(); } }
+// Art units drawn at k x (sprites rebuilt at that density so they stay crisp)
+function at(k, fn) { Art.setScale(k); g.save(); g.scale(k, k); fn(); g.restore(); }
+function sleighAt(x, y, k, tilt = -0.12) {
+  at(k, () => { g.translate(x / k, y / k); g.rotate(tilt); Art.blit(g, Art.sleigh(0), 0, 0); });
+  // the lead reindeer's red nose, lit
+  const nx = x + Art.SLEIGH_NOSE.x * k * Math.cos(tilt) - Art.SLEIGH_NOSE.y * k * Math.sin(tilt), ny = y + Art.SLEIGH_NOSE.x * k * Math.sin(tilt) + Art.SLEIGH_NOSE.y * k * Math.cos(tilt);
+  const gl = g.createRadialGradient(nx, ny, 2, nx, ny, 26 * k); gl.addColorStop(0, 'rgba(255,90,70,0.85)'); gl.addColorStop(1, 'rgba(255,90,70,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(nx, ny, 26 * k, 0, 7); g.fill();
+}
+function grandmaAt(x, y, k, facing = 'down') { at(k, () => Art.grandma(g, x / k, y / k, { facing })); }
+function title(text, y, size, fill = '#fff6d8') {
+  g.font = `700 ${size}px "Mountains of Christmas"`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.lineJoin = 'round'; g.lineWidth = size * 0.12; g.strokeStyle = '#0b0f2a'; g.strokeText(text, N / 2, y);
+  g.fillStyle = fill; g.fillText(text, N / 2, y);
+}
+
+if (v === 1) { // Grandma big in the snow, the sleigh swooping down at her from the moon
+  sky(); moon(790, 210, 80); flakes(40); snowGround(700);
+  sleighAt(90, 190, 2.0, 0.18);
+  grandmaAt(512, 960, 8.5);
+} else if (v === 2) { // the title over Grandma
+  sky(); moon(820, 170, 60); flakes(40); snowGround(720);
+  title('GGROBAR', 300, 230);
+  grandmaAt(512, 980, 7.2);
+} else if (v === 3) { // the sleigh across the moon, Grandma walking home below
+  sky('#101633', '#2b356c'); moon(512, 330, 210);
+  sleighAt(150, 250, 2.3, -0.05); flakes(50); snowGround(760);
+  grandmaAt(512, 990, 5.6, 'up');
+} else if (v === 4) { // a warning sign: the red nose glow washing over Grandma
+  sky(); flakes(30); snowGround(740);
+  const gl = g.createRadialGradient(1024, 420, 40, 1024, 420, 900); gl.addColorStop(0, 'rgba(255,70,50,0.55)'); gl.addColorStop(1, 'rgba(255,70,50,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, N, N);
+  sleighAt(560, 300, 2.4, 0);
+  grandmaAt(430, 980, 7.8, 'right');
+}
+document.title = 'ready';
+</script>
+</body>
+</html>

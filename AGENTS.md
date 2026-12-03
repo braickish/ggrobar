@@ -93,3 +93,10 @@ and a regularly swooping sleigh. Built for a parent and their kids; keep it appr
   index.html also shows a "reload" card if the game hasn't started 4 s after load.
 - Ideas for later: leaderboard (same Supabase pattern as Witch's Brew; a fixed-length walk suits it), the kids'
   own drawings, more sections, a "cocoa" extra life.
+- **iOS app (App Store, started 2026-12-02):** `app/` is a Capacitor shell around the game (see `app/README.md`);
+  `app/build-web.mjs` copies the game in with bundled fonts and the app's own wording (`APP_WORDS`: in the app and
+  store listing nothing spells out the song title, the user's call for Guideline 5.2; the website keeps its wording).
+  Store name "GGROBAR: Save Grandma", iPhone and iPad. `store/` has the listing, review notes, icon and screenshots;
+  `tools/store/capture.mjs` re-renders them (screenshots use `app/www`, so build it first). `support.html` and
+  `privacy.html` in the root are the listing's support and privacy URLs. The header pads by `env(safe-area-inset-top)`
+  so it clears the Dynamic Island when running full screen.

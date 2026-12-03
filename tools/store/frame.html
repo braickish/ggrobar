@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGROBAR screenshot</title>
+<link rel="stylesheet" href="../../app/fonts/fonts.css">
+<style>
+  /* An App Store screenshot: a caption over the game as the app ships it (app/www: the app's wording and fonts), driven into a
+     scene with the ?debug hooks. ?n=1..6 picks the scene, &ipad=1 the iPad layout. Captured by tools/store/capture.mjs. */
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% 0%, #34407a, #141b3f 70%); color: #fff6d8; display: flex; flex-direction: column; align-items: center; }
+  .cap { text-align: center; padding: 7.5vh 6vw 3.2vh; }
+  .cap h1 { font: 700 clamp(30px, 9.6vw, 84px)/1.02 'Mountains of Christmas', serif; margin: 0; text-shadow: 0 3px 0 #0b0f2a, 0 0 22px rgba(255, 210, 122, 0.35); }
+  .cap p { font: 700 clamp(17px, 5vw, 40px)/1.2 'Gaegu', sans-serif; margin: 1.2vh 0 0; color: #c8d3ff; }
+  .frame { flex: 1; width: 88vw; margin-bottom: 5vh; border: 5px solid #fff6d8; border-radius: 30px; overflow: hidden; box-shadow: 0 10px 0 #0b0f2a, 0 0 40px rgba(0, 0, 0, 0.4); background: #141b3f; }
+  body.ipad .frame { width: 84vw; border-width: 8px; border-radius: 40px; }
+  body.ipad .cap { padding-top: 5vh; }
+  body.ipad .cap h1 { font-size: 64px; }
+  body.ipad .cap p { font-size: 32px; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  .flakes { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+</style>
+</head>
+<body>
+<canvas class="flakes" id="flakes"></canvas>
+<div class="cap"><h1 id="h"></h1><p id="p"></p></div>
+<div class="frame"><iframe id="game" src="../../app/www/index.html?debug"></iframe></div>
+<script type="module">
+const q = new URLSearchParams(location.search), n = Number(q.get('n') || 1);
+if (q.get('ipad')) document.body.classList.add('ipad');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// [caption, subline, set the scene up]: Grandma warped to an open tile (x: the column's middle) with the hazard just ahead; rows are the route's (night 1): 0 the party, Holly Lane to 24, the sledding hill to 40,
+// the pond to 56, the woods to 73, home.
+const SCENES = [
+  ['Get Grandma home', 'A long, snowy walk on Christmas Eve', (G) => { G.warp(8, 2.5); G.step(2.5); }],
+  ['Look out for the sleigh!', 'A red glow means it\'s coming your way', (G) => { G.warp(14, 5.5); G.step(1.5); G.santa(16, 1); G.step(0.9); G.santaSwoop(0.55); }],
+  ['Dodge the sleds', 'Sleds racing down the hill', (G) => { G.warp(28, 4.5); G.step(3); }],
+  ['Hop across the pond', 'Ride the ice floes, mind the skaters', (G) => { G.warp(49, 4.5); G.step(2.5); }],
+  ['Through the woods', 'Deer, foxes and one very big moose', (G) => { G.warp(59, 4.5); G.step(3); }],
+  ['Home for Christmas!', 'Then next year, a little faster', (G) => { G.warp(70, 4.5); G.step(4); }],
+];
+const [h, p, setUp] = SCENES[n - 1];
+document.getElementById('h').textContent = h;
+document.getElementById('p').textContent = p;
+
+// a little falling snow behind the caption
+const fc = document.getElementById('flakes'), fg = fc.getContext('2d');
+fc.width = innerWidth * devicePixelRatio; fc.height = innerHeight * devicePixelRatio; fg.scale(devicePixelRatio, devicePixelRatio);
+let s = n * 97; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+for (let i = 0; i < 46; i++) { const r = rnd(); fg.fillStyle = `rgba(255,255,255,${0.25 + r * 0.5})`; fg.beginPath(); fg.arc(rnd() * innerWidth, rnd() * innerHeight * 0.32, 0.8 + r * 1.5, 0, 7); fg.fill(); }
+
+const frame = document.getElementById('game');
+await new Promise((r) => (frame.contentDocument?.readyState === 'complete' ? r() : frame.addEventListener('load', r)));
+let G; for (let i = 0; i < 80 && !(G = frame.contentWindow.ggrobar); i++) await sleep(100);
+await sleep(1500); // (fonts and sprites warm up)
+G.invincible(true);
+G.start();
+await sleep(300);
+setUp(G);
+G.pause(true);
+await sleep(800);
+document.title = 'ready';
+</script>
+</body>
+</html>
